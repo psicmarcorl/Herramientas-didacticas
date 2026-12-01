@@ -125,6 +125,17 @@ export async function copiar(texto) {
   }
   avisar('Enlace copiado');
 }
+// Copia el QR como IMAGEN al portapapeles, para pegarlo (Cmd/Ctrl+V) en una diapositiva o un documento.
+// Se entrega la promesa del PNG a ClipboardItem para que el navegador conserve el permiso del clic.
+export async function copiarQr(texto) {
+  try {
+    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') throw new Error('sin soporte');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': qrPng(texto) })]);
+    avisar('QR copiado: pégalo en tu diapositiva (Cmd+V o Ctrl+V)');
+  } catch (e) {
+    avisar('Tu navegador no permitió copiar la imagen. Usa «Descargar QR» e insértala en la diapositiva.', 'error');
+  }
+}
 export function nombreArchivo(texto, ext) {
   const base = normalizar(texto).replace(/\s+/g, '-').slice(0, 40) || 'archivo';
   return `${base}.${ext}`;
