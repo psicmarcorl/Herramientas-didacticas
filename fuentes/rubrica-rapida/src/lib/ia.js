@@ -49,10 +49,11 @@ export async function guardarAjustesIA({ gemini_clave, gemini_modelo }) {
 }
 
 export class ErrorIA extends Error {
-  constructor(mensaje, { status, sinClave } = {}) {
+  constructor(mensaje, { status, sinClave, modeloNoDisponible } = {}) {
     super(mensaje);
     this.status = status;
     this.sinClave = !!sinClave;
+    this.modeloNoDisponible = !!modeloNoDisponible;
   }
 }
 
@@ -62,11 +63,15 @@ function errorDesdeRespuesta(status, cuerpo) {
   if (status === 400 && /API key not valid|API_KEY_INVALID/i.test(detalle)) {
     return new ErrorIA('La clave de Gemini no es válida. Revísala en Ajustes.', { status, sinClave: true });
   }
+  if (status === 403 && (!detalle || /API key|API_KEY|unregistered callers|referer|blocked/i.test(detalle))) {
+    return new ErrorIA(
+      `Google rechazó la clave de Gemini. Revisa en Ajustes que esté bien copiada.${detalle ? ` (${detalle})` : ''}`,
+      { status, sinClave: true },
+    );
+  }
   if (status === 403) {
-    return new ErrorIA('Google rechazó la clave de Gemini. Revisa en Ajustes que esté bien copiada.', {
-      status,
-      sinClave: true,
-    });
+    // El modelo no está disponible para esta clave (p. ej., no entra en el plan gratuito).
+    return new ErrorIA(`Gemini no permitió usar ese modelo: ${detalle}`, { status, modeloNoDisponible: true });
   }
   if (status === 429) {
     return new ErrorIA('Se alcanzó el límite gratuito de Gemini por ahora. Intenta en unos minutos o mañana.', {
@@ -163,8 +168,8 @@ export async function invocarIA({ prompt, esquema }) {
     ultimoError = errorDesdeRespuesta(r.status, r.datos);
     // Clave mala: no tiene caso probar otros modelos.
     if (ultimoError.sinClave) throw ultimoError;
-    // Modelo inexistente (404) o sin cupo (429): probar el siguiente.
-    if (r.status !== 404 && r.status !== 429) throw ultimoError;
+    // Modelo inexistente (404), sin cupo (429) o no permitido para esta clave: probar el siguiente.
+    if (r.status !== 404 && r.status !== 429 && !ultimoError.modeloNoDisponible) throw ultimoError;
   }
   throw ultimoError || new ErrorIA('No se pudo usar la IA.');
 }
