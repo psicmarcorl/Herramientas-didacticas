@@ -52,5 +52,15 @@ export const APPS = [
     boton: 'Abrir actividad',
     color: '#8A6100',
     icono: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="12" fill="#1E1B16"/><path d="M22 30v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#E0A800" stroke-width="5" stroke-linecap="round"/><rect x="15" y="29" width="34" height="25" rx="5" fill="#FFC20E"/><circle cx="32" cy="39" r="3.5" fill="#1E1B16"/><path d="M32 41v6" stroke="#1E1B16" stroke-width="3" stroke-linecap="round"/></svg>'
+  },
+  {
+    id: 'rubrica',
+    nombre: 'Rúbrica Rápida',
+    descripcion: 'Arma rúbricas por materia, evalúa a cada alumno o equipo con unos clics y exporta las calificaciones a Excel. La IA (Gemini, con tu clave gratuita) propone criterios y observaciones.',
+    etiquetas: ['Rúbricas', 'Equipos', 'Excel', 'IA opcional'],
+    panel: 'rubrica/',
+    boton: 'Abrir Rúbrica Rápida',
+    color: '#23407D',
+    icono: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#23407D"/><rect x="13" y="12" width="36" height="40" rx="5" fill="#fff"/><rect x="17" y="20" width="8" height="3" rx="1.5" fill="#23407D"/><circle cx="32" cy="21.5" r="1.8" fill="#DCE4F5"/><circle cx="37" cy="21.5" r="1.8" fill="#DCE4F5"/><circle cx="42" cy="21.5" r="1.8" fill="#23407D"/><rect x="17" y="30" width="8" height="3" rx="1.5" fill="#23407D"/><circle cx="32" cy="31.5" r="1.8" fill="#DCE4F5"/><circle cx="37" cy="31.5" r="1.8" fill="#23407D"/><circle cx="42" cy="31.5" r="1.8" fill="#DCE4F5"/><rect x="17" y="40" width="8" height="3" rx="1.5" fill="#23407D"/><circle cx="32" cy="41.5" r="1.8" fill="#23407D"/><circle cx="37" cy="41.5" r="1.8" fill="#DCE4F5"/><circle cx="42" cy="41.5" r="1.8" fill="#DCE4F5"/><path d="M50 4c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="#FFC20E"/></svg>'
   }
 ];

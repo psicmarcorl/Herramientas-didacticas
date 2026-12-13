@@ -9,6 +9,7 @@ Sitio web estático con tus actividades interactivas, listo para publicarse en *
 | **Buzón de preguntas** | Los alumnos envían preguntas en silencio desde su celular con su nombre (escrito o elegido de tu lista) para registrar participación. Tú fijas de 1 a 5 participaciones por clase con un deslizador; cada alumno decide si su pregunta se proyecta como anónima, pero en tu panel y en el Excel siempre aparece su nombre, con fecha, hora, materia, grupo y tema. |
 | **Ruleta de participación** | Ruleta animada con los nombres de tu grupo para elegir quién participa. Sin repetir hasta que pasen todos (o al azar), pase de lista, registro de quién participó o no respondió y exporte a Excel. Solo la usas tú: los alumnos no necesitan conectarse. |
 | **Código MEDIR: escape del consultorio** | Escape room de repaso para *Teoría de la Medida*: por parejas, en un solo dispositivo, abren 5 salas (técnicas proyectivas vs. psicométricas, construcción de tests, constructo, redacción de ítems y escala Likert), reúnen las letras de la palabra final y obtienen una constancia imprimible. No usa Firebase ni cuentas: el avance se guarda en el navegador. |
+| **Rúbrica Rápida** | Rúbricas por materia y grupo, evaluación individual o por equipos, importación de listas desde Excel y exporte de calificaciones. La IA de Google Gemini (con tu propia clave gratuita, opcional) propone criterios, reescribe descriptores y redacta observaciones sin recibir nombres de alumnos. Solo la usas tú. Código fuente en `fuentes/rubrica-rapida`. |
 
 Todo corre en el navegador. Los datos se guardan en **Firebase** (gratuito): es la única pieza externa, porque GitHub Pages solo muestra páginas y no puede guardar lo que escriben los alumnos.
 
@@ -177,3 +178,16 @@ ruleta/               Ruleta de participación (panel docente y ruleta para proy
 ```
 
 Librerías incluidas: `qrcode-generator` de Kazuhiko Arase (licencia MIT) en `shared/qrcode.mjs`. El SDK de Firebase se carga desde el CDN oficial de Google. Las tipografías Nunito y Caveat se cargan de Google Fonts; si no hay internet se usan tipografías del sistema.
+
+---
+
+## Rúbrica Rápida · clave de Gemini (opcional, ≈ 3 min)
+
+Rúbrica Rápida usa tu misma cuenta docente y tu mismo Firebase. Sus datos viven en colecciones que empiezan con `rr_`, protegidas en la sección *Rúbrica Rápida* de `firestore.rules` (vuelve a publicar ese archivo completo si lo cambiaste).
+
+Para usar los botones de IA:
+
+1. Entra a <https://aistudio.google.com/apikey> con tu cuenta de Google y crea una clave (gratis, sin tarjeta).
+2. En Rúbrica Rápida abre **Ajustes** (ícono de engrane), pega la clave, pulsa **Probar clave** y **Guardar**.
+
+En el plan gratuito Google puede usar lo que envías para mejorar sus productos; por eso la app nunca manda nombres de alumnos a la IA. Si se acaba el cupo del día, la app prueba otro modelo o te avisa.

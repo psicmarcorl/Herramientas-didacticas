@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Rúbrica Rápida">
+  <rect width="512" height="512" rx="112" fill="#23407D"/>
+  <rect x="104" y="100" width="290" height="312" rx="40" fill="#FFFFFF"/>
+  <!-- fila 1 -->
+  <rect x="140" y="168" width="64" height="16" rx="8" fill="#23407D"/>
+  <circle cx="256" cy="176" r="11" fill="#DCE4F5"/>
+  <circle cx="288" cy="176" r="11" fill="#DCE4F5"/>
+  <circle cx="320" cy="176" r="11" fill="#DCE4F5"/>
+  <circle cx="352" cy="176" r="11" fill="#23407D"/>
+  <rect x="140" y="214" width="228" height="4" rx="2" fill="#E1E4EC"/>
+  <!-- fila 2 -->
+  <rect x="140" y="248" width="64" height="16" rx="8" fill="#23407D"/>
+  <circle cx="256" cy="256" r="11" fill="#DCE4F5"/>
+  <circle cx="288" cy="256" r="11" fill="#DCE4F5"/>
+  <circle cx="320" cy="256" r="11" fill="#23407D"/>
+  <circle cx="352" cy="256" r="11" fill="#DCE4F5"/>
+  <rect x="140" y="294" width="228" height="4" rx="2" fill="#E1E4EC"/>
+  <!-- fila 3 -->
+  <rect x="140" y="328" width="64" height="16" rx="8" fill="#23407D"/>
+  <circle cx="256" cy="336" r="11" fill="#DCE4F5"/>
+  <circle cx="288" cy="336" r="11" fill="#23407D"/>
+  <circle cx="320" cy="336" r="11" fill="#DCE4F5"/>
+  <circle cx="352" cy="336" r="11" fill="#DCE4F5"/>
+  <!-- destello de IA -->
+  <path d="M396 62 C403 106 424 127 466 134 C424 141 403 162 396 206 C389 162 368 141 326 134 C368 127 389 106 396 62 Z" fill="#23407D" stroke="#23407D" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M396 62 C403 106 424 127 466 134 C424 141 403 162 396 206 C389 162 368 141 326 134 C368 127 389 106 396 62 Z" fill="#F2B632"/>
+</svg>

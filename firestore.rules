@@ -114,5 +114,29 @@ service cloud.firestore {
         allow read, write: if esDocente();
       }
     }
+
+    // ═════════ RÚBRICA RÁPIDA ═════════
+    // Herramienta solo para la persona docente: semestres, materias, grupos, alumnos,
+    // equipos, actividades y evaluaciones. Cada documento guarda created_by_id con el
+    // uid de quien lo creó, y solo esa cuenta (tu cuenta docente) lo puede ver o cambiar.
+    function rrColeccion(c) {
+      return c in ['rr_semestres', 'rr_materias', 'rr_grupos', 'rr_alumnos',
+                   'rr_equipos', 'rr_actividades', 'rr_evaluaciones'];
+    }
+
+    match /{coleccion}/{id} {
+      allow read, delete: if rrColeccion(coleccion) && esDocente()
+        && resource.data.created_by_id == request.auth.uid;
+      allow create: if rrColeccion(coleccion) && esDocente()
+        && request.resource.data.created_by_id == request.auth.uid;
+      allow update: if rrColeccion(coleccion) && esDocente()
+        && resource.data.created_by_id == request.auth.uid
+        && request.resource.data.created_by_id == request.auth.uid;
+    }
+
+    // Ajustes de la IA (tu clave de Gemini): un documento por cuenta, y solo esa cuenta lo lee.
+    match /rr_ajustes/{uid} {
+      allow read, write: if esDocente() && request.auth.uid == uid;
+    }
   }
 }

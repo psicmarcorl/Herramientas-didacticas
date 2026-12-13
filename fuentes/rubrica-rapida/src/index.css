@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 225 23% 96%;
+    --foreground: 226 42% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 226 42% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 226 42% 16%;
+    --primary: 221 56% 31%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 225 23% 96%;
+    --secondary-foreground: 226 42% 16%;
+    --muted: 222 20% 95%;
+    --muted-foreground: 222 12% 45%;
+    --accent: 39 88% 57%;
+    --accent-foreground: 226 42% 16%;
+    --destructive: 0 66% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 20% 90%;
+    --input: 222 20% 90%;
+    --ring: 221 56% 31%;
+    --chart-1: 221 56% 31%;
+    --chart-2: 39 88% 57%;
+    --chart-3: 155 45% 40%;
+    --chart-4: 200 60% 45%;
+    --chart-5: 20 80% 60%;
+    --radius: 1rem;
+    --font-heading: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 226 42% 10%;
+    --foreground: 0 0% 98%;
+    --card: 226 35% 14%;
+    --card-foreground: 0 0% 98%;
+    --popover: 226 35% 14%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 226 42% 12%;
+    --secondary: 226 30% 20%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 226 30% 20%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 39 88% 57%;
+    --accent-foreground: 226 42% 16%;
+    --destructive: 0 62.8% 40%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 226 25% 24%;
+    --input: 226 25% 24%;
+    --ring: 39 88% 57%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+
+  ::selection {
+    background: #f2b63255;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .tap {
+    @apply transition-all duration-150 active:scale-[0.98];
+  }
+}
