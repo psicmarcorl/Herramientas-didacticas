@@ -13,19 +13,23 @@ const MENSAJES = {
   "auth/wrong-password": "Correo o contraseña incorrectos.",
   "auth/user-not-found": "Correo o contraseña incorrectos.",
   "auth/invalid-email": "Revisa el correo.",
+  "auth/missing-password": "Escribe tu contraseña.",
   "auth/too-many-requests": "Demasiados intentos. Espera unos minutos.",
   "auth/network-request-failed": "Sin conexión. Revisa tu internet.",
 };
 
 export default function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Lee los valores del propio formulario (sirve también con autocompletado
+    // y gestores de contraseñas que no disparan onChange).
+    const datos = new FormData(e.currentTarget);
+    const email = String(datos.get("email") || "");
+    const password = String(datos.get("password") || "");
     setError("");
     setLoading(true);
     try {
@@ -57,12 +61,11 @@ export default function Login() {
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
               id="email"
+              name="email"
               type="email"
               autoComplete="email"
               autoFocus
               placeholder="tu-correo@upncelaya.edu.mx"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
               className="pl-10 h-12"
               required
             />
@@ -79,11 +82,10 @@ export default function Login() {
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
               id="password"
+              name="password"
               type="password"
               autoComplete="current-password"
               placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
               className="pl-10 h-12"
               required
             />
