@@ -62,5 +62,16 @@ export const APPS = [
     boton: 'Abrir Rúbrica Rápida',
     color: '#23407D',
     icono: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#23407D"/><rect x="13" y="12" width="36" height="40" rx="5" fill="#fff"/><rect x="17" y="20" width="8" height="3" rx="1.5" fill="#23407D"/><circle cx="32" cy="21.5" r="1.8" fill="#DCE4F5"/><circle cx="37" cy="21.5" r="1.8" fill="#DCE4F5"/><circle cx="42" cy="21.5" r="1.8" fill="#23407D"/><rect x="17" y="30" width="8" height="3" rx="1.5" fill="#23407D"/><circle cx="32" cy="31.5" r="1.8" fill="#DCE4F5"/><circle cx="37" cy="31.5" r="1.8" fill="#23407D"/><circle cx="42" cy="31.5" r="1.8" fill="#DCE4F5"/><rect x="17" y="40" width="8" height="3" rx="1.5" fill="#23407D"/><circle cx="32" cy="41.5" r="1.8" fill="#23407D"/><circle cx="37" cy="41.5" r="1.8" fill="#DCE4F5"/><circle cx="42" cy="41.5" r="1.8" fill="#DCE4F5"/><path d="M50 4c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="#FFC20E"/></svg>'
+  },
+  {
+    id: 'alerta',
+    nombre: 'Alerta Psicopedagógico',
+    descripcion: 'Botón de ayuda del Departamento Psicopedagógico: el alumno pide apoyo desde su celular, sin cuenta, y el equipo recibe el aviso por Telegram y correo para atenderlo.',
+    etiquetas: ['Departamento Psicopedagógico', 'Telegram', 'Sin cuenta', 'QR'],
+    panel: 'alerta/panel.html',
+    alumnos: 'alerta/',
+    boton: 'Abrir panel del equipo',
+    color: '#1F3864',
+    icono: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F3864"/><path d="M48 35c0 10-7 15-15.3 17.9a2 2 0 0 1-1.4 0C23 50 16 45 16 35V21a2 2 0 0 1 2-2c4 0 9-2.4 12.5-5.4a2.3 2.3 0 0 1 3 0C37 16.6 42 19 46 19a2 2 0 0 1 2 2z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><path d="M32 25v9" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="32" cy="41" r="2.2" fill="#fff"/></svg>'
   }
 ];
