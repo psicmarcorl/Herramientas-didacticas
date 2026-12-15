@@ -51,8 +51,8 @@
         h('p', {}, a.descripcion),
         h('div', { class: 'etiquetas' }, (a.etiquetas || []).map((e) => h('span', {}, e))),
         h('div', { class: 'acc' },
-          h('a', { class: 'btn btn-primario', href: a.panel }, a.boton || 'Abrir panel docente'),
-          a.alumnos ? h('a', { class: 'btn btn-suave', href: a.alumnos }, 'Entrada de alumnos') : null)));
+          a.panel ? h('a', { class: 'btn btn-primario', href: a.panel }, a.boton || 'Abrir panel docente') : null,
+          a.alumnos ? h('a', { class: 'btn ' + (a.panel ? 'btn-suave' : 'btn-primario'), href: a.alumnos }, 'Entrada de alumnos') : null)));
     }
     cont.append(h('article', { class: 'app proxima' },
       h('h2', {}, '＋ Próximas herramientas'),

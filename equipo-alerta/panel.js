@@ -1,6 +1,7 @@
-// Panel del equipo: contraseña compartida → alertas, configuración y reporte.
+// Panel del equipo: cuenta de Google autorizada → alertas, configuración y reporte.
 import { h, encabezado, ICONOS, girando, avisoSinConectar, pantallaCargando, fechaHora, soloFecha, soloHora, claveMes, hace, sinAcentos, guardado } from './comun.js';
 import { llamar, conectada } from './api.js';
+import { entrarConGoogle, comprobanteGuardado, salirDeGoogle } from './google.js';
 
 const CLAVE_TOKEN = 'alerta_panel_token';
 const CLAVE_NOMBRE = 'alerta_panel_nombre';
@@ -17,6 +18,7 @@ const app = document.getElementById('app');
 const s = {
   token: guardado.leer(CLAVE_TOKEN),
   nombre: guardado.leer(CLAVE_NOMBRE),
+  correo: '', admin: false,
   datos: null, version: '', tab: 'alertas', filtro: 'nueva',
   error: '', aviso: '', alarma: false, procesando: '', conocidas: null,
 };
@@ -74,8 +76,20 @@ function salir(mensaje = '') {
   alarma.apagar();
   Object.assign(s, { token: '', datos: null, version: '', conocidas: null, alarma: false, error: mensaje, aviso: '' });
   guardado.poner(CLAVE_TOKEN, '');
-  if (token && !mensaje) llamar('salir', { token }).catch(() => {});
+  if (token) llamar('salir', { token }).catch(() => {});
+  salirDeGoogle();
   pantallaClave();
+}
+
+// Con el comprobante de Google, el servidor revisa que el correo sea del equipo y abre la sesión.
+async function abrirSesion(idToken) {
+  const r = await llamar('entrarGoogle', { idToken, tipo: 'panel' });
+  s.token = r.token;
+  s.correo = r.correo || '';
+  s.admin = Boolean(r.admin);
+  guardado.poner(CLAVE_TOKEN, r.token);
+  if (r.nombre) { s.nombre = r.nombre; guardado.poner(CLAVE_NOMBRE, r.nombre); }
+  s.error = '';
 }
 
 async function cargar(silencioso = false) {
@@ -95,8 +109,26 @@ async function cargar(silencioso = false) {
     if (!silencioso) s.error = '';
     pintar(silencioso);
   } catch (e) {
-    if (e.status === 401) { salir('Tu sesión terminó o la contraseña cambió. Vuelve a escribirla.'); return; }
+    if (e.status === 401) { await renovar(); return; }
     if (!silencioso || !s.datos) { s.error = e.message; pintar(); }
+  }
+}
+
+// La sesión del servidor dura 6 horas. Si Google sigue abierto en este navegador, se renueva sola.
+let renovando = false;
+async function renovar() {
+  if (renovando) return;
+  renovando = true;
+  try {
+    const idToken = await comprobanteGuardado();
+    if (!idToken) throw new Error();
+    await abrirSesion(idToken);
+    s.version = '';
+    await cargar(true);
+  } catch (e) {
+    salir((e && e.message) || 'Tu sesión terminó. Vuelve a entrar con tu cuenta de Google.');
+  } finally {
+    renovando = false;
   }
 }
 
@@ -121,7 +153,7 @@ async function ejecutar(accion, datos = {}) {
     return r;
   } catch (e) {
     s.procesando = '';
-    if (e.status === 401) { salir('Tu sesión terminó o la contraseña cambió. Vuelve a escribirla.'); return null; }
+    if (e.status === 401) { await renovar(); return null; }
     s.error = e.message;
     s.version = '';
     await cargar(true);
@@ -130,45 +162,38 @@ async function ejecutar(accion, datos = {}) {
   }
 }
 
-// ═════════ Pantalla de contraseña ═════════
+// ═════════ Pantalla de entrada ═════════
 function pantallaClave() {
-  const clave = h('input', { id: 'clave', type: 'password', class: 'entrada', autocomplete: 'current-password' });
   const error = h('p', { class: 'error' + (s.error ? '' : ' oculto'), role: 'alert' }, s.error);
-  const texto = h('span', {}, 'Entrar');
-  const boton = h('button', { type: 'submit', class: 'btn btn-azul btn-ancho', style: 'margin-top:1rem' }, texto);
-
-  const formulario = h('form', {
-    class: 'caja',
-    onSubmit: async (e) => {
-      e.preventDefault();
-      if (!clave.value) return;
+  const texto = h('span', {}, 'Entrar con Google');
+  const boton = h('button', {
+    type: 'button', class: 'btn btn-azul btn-ancho', style: 'margin-top:1.25rem',
+    onClick: async () => {
       alarma.preparar();
       boton.disabled = true; boton.prepend(girando()); texto.textContent = 'Entrando…';
       error.classList.add('oculto');
       try {
-        const r = await llamar('entrarPanel', { password: clave.value });
-        s.token = r.token;
-        guardado.poner(CLAVE_TOKEN, r.token);
-        s.error = '';
+        await abrirSesion(await entrarConGoogle());
         await iniciarPanel();
       } catch (err) {
+        salirDeGoogle();
         error.textContent = err.message;
         error.classList.remove('oculto');
-        boton.disabled = false; boton.querySelector('.girando')?.remove(); texto.textContent = 'Entrar';
+        boton.disabled = false; boton.querySelector('.girando')?.remove(); texto.textContent = 'Entrar con Google';
       }
     },
-  },
-  h('p', { class: 'etiqueta', html: ICONOS.candado }, h('span', {}, 'Acceso del equipo')),
-  h('h1', { style: 'font-size:1.3rem;margin:.5rem 0 .25rem' }, 'Panel del departamento'),
-  h('p', { style: 'margin:0;color:var(--texto-2);font-size:.9rem' },
-    'Escribe la contraseña del departamento para ver las alertas. Es la misma para todo el equipo: no necesitas cuenta ni correo.'),
-  h('label', { class: 'campo', for: 'clave' }, h('span', {}, 'Contraseña del equipo'), clave),
-  error, boton,
-  h('p', { style: 'margin:.9rem 0 0;font-size:.78rem;color:var(--texto-2)' }, 'Si no conoces la contraseña, pídesela al administrador del departamento.'));
+  }, texto);
 
-  const cuerpo = conectada() ? formulario : avisoSinConectar();
+  const caja = h('div', { class: 'caja' },
+    h('p', { class: 'etiqueta', html: ICONOS.candado }, h('span', {}, 'Acceso del equipo')),
+    h('h1', { style: 'font-size:1.3rem;margin:.5rem 0 .25rem' }, 'Panel del departamento'),
+    h('p', { style: 'margin:0;color:var(--texto-2);font-size:.9rem' },
+      'Entra con la cuenta de Google que el administrador registró para ti. Solo las cuentas del equipo pueden ver las alertas.'),
+    error, boton,
+    h('p', { style: 'margin:.9rem 0 0;font-size:.78rem;color:var(--texto-2)' }, 'Si tu cuenta no está autorizada, pídele al administrador del departamento que la agregue.'));
+
+  const cuerpo = conectada() ? caja : avisoSinConectar();
   app.replaceChildren(encabezado(true), h('main', { class: 'angosto' }, cuerpo));
-  if (conectada()) clave.focus();
 }
 
 async function iniciarPanel() {
@@ -211,6 +236,7 @@ function pintar(conservar = false) {
     encabezado(true),
     h('div', { class: 'barra' }, h('div', { class: 'dentro' },
       h('p', { class: 'quien' }, 'Panel del departamento · ', s.nombre ? h('b', {}, s.nombre) : h('b', { class: 'falta' }, 'sin nombre elegido')),
+      s.admin && h('a', { class: 'btn btn-gris btn-chico', href: 'admin.html' }, 'Administrar equipo'),
       avisoSonido,
       h('button', { type: 'button', class: 'btn btn-gris btn-chico', onClick: () => selectorNombre('nombre') }, s.nombre ? 'Cambiar nombre' : 'Elegir nombre'),
       h('button', { type: 'button', class: 'btn btn-gris btn-chico', onClick: () => { s.version = ''; cargar(); } }, 'Actualizar'),
@@ -395,7 +421,7 @@ function vistaReporte() {
     .then((r) => caja.replaceChildren(...contenidoReporte(r.alertas || [])))
     .catch((e) => {
       s.reporte = null;
-      if (e.status === 401) { salir('Tu sesión terminó o la contraseña cambió. Vuelve a escribirla.'); return; }
+      if (e.status === 401) { renovar(); return; }
       caja.replaceChildren(h('p', { class: 'error' }, e.message));
     });
   s.reporte = { version: s.version, caja };
@@ -451,6 +477,18 @@ function exportarCsv(alertas) {
 }
 
 // ═════════ Inicio ═════════
-if (!conectada()) pantallaClave();
-else if (s.token) iniciarPanel();
-else pantallaClave();
+async function inicio() {
+  if (!conectada()) { pantallaClave(); return; }
+  if (s.token) { iniciarPanel(); return; }
+  // Si Google ya estaba abierto en este navegador, entra sin volver a pedir la cuenta.
+  pantallaCargando(app);
+  try {
+    const idToken = await comprobanteGuardado();
+    if (idToken) { await abrirSesion(idToken); await iniciarPanel(); return; }
+  } catch (e) {
+    s.error = e.message || '';
+    salirDeGoogle();
+  }
+  pantallaClave();
+}
+inicio();
