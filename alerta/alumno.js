@@ -144,11 +144,12 @@ function vistaFormulario() {
     error,
     h('div', { style: 'margin-top:1.25rem' }, enviar),
     h('p', { class: 'privacidad-corta' },
-      'Responsable: Universidad Pedagógica Nacional, Unidad 112 Celaya (Departamento Psicopedagógico). ',
-      'Finalidades: recibir y atender tu alerta, localizarte para brindarte una primera atención, avisar al equipo del Departamento, ',
-      'dar seguimiento o canalizarte a otros servicios cuando sea necesario, y elaborar estadísticas sin datos que te identifiquen. ',
-      'Transferencias: no transferimos tus datos, salvo lo que la ley permita o cuando exista un riesgo grave para tu vida o integridad ',
-      'y sea necesario contactar a servicios de emergencia o de salud. Tu nombre y tu ubicación son opcionales. ',
+      h('strong', {}, 'Aviso de privacidad simplificado. '),
+      'La Universidad Pedagógica Nacional, Unidad 112 Celaya, por medio de su Departamento Psicopedagógico, es responsable de los datos que envíes aquí. ',
+      'Los usamos para recibir y atender tu alerta, localizarte y darte una primera atención, avisar al equipo, dar seguimiento o canalizarte a otros servicios, ',
+      'y hacer estadísticas sin datos que te identifiquen. Pedir apoyo emocional puede revelar información sobre tu salud, que es un dato sensible. ',
+      'No compartimos tus datos, salvo cuando lo pida una autoridad competente o haya una emergencia que requiera avisar a servicios de emergencia o de salud. ',
+      'Tu nombre y tu ubicación son opcionales; si no quieres que tratemos tus datos, puedes no enviar la alerta y acudir directamente al Departamento. ',
       h('a', { href: 'privacidad.html' }, 'Consulta el aviso de privacidad integral.'))),
   h('div', { style: 'margin-top:1.5rem' }, lineasApoyo()));
 
