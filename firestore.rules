@@ -138,5 +138,21 @@ service cloud.firestore {
     match /rr_ajustes/{uid} {
       allow read, write: if esDocente() && request.auth.uid == uid;
     }
+
+    // ═════════ ALERTA PSICOPEDAGÓGICO ═════════
+    // Alertas de alumnos, nombres del equipo y configuración. Ningún navegador las lee
+    // ni las escribe directamente: todo pasa por el servicio de Google Apps Script
+    // (apps-script/alerta), que entra con el permiso de la cuenta dueña del proyecto
+    // y por eso no depende de estas reglas. Así, sin la contraseña del equipo nadie
+    // puede ver las alertas desde el navegador.
+    match /alerta_alertas/{id} {
+      allow read, write: if false;
+    }
+    match /alerta_miembros/{id} {
+      allow read, write: if false;
+    }
+    match /alerta_config/{id} {
+      allow read, write: if false;
+    }
   }
 }
