@@ -6,7 +6,7 @@ const base = `https://www.gstatic.com/firebasejs/${V}`;
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCVRD7txu3JaA3wvm1NThHkShfP9SL9QPg',
-  authDomain: 'herramientas-aula.firebaseapp.com',
+  authDomain: 'herramientas-aula.web.app', // mismo dominio del panel: Safari en iPad/iPhone no bloquea la ventana de Google
   projectId: 'herramientas-aula',
   appId: '1:106921412022:web:0cf65b07d1a12b08dd6d17',
 };
