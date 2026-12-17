@@ -12,6 +12,8 @@
  *   - Cada 5 minutos revisa si hay alertas sin atender (activador de tiempo).
  *
  *  Cómo instalarlo: sigue apps-script/alerta/GUIA.md paso a paso.
+ *  Este mismo proyecto atiende también los Avisos del Departamento (Avisos.gs,
+ *  guía en apps-script/alerta/GUIA-AVISOS.md).
  *
  *  Propiedades del script que debes crear (Configuración del proyecto →
  *  Propiedades del script):
@@ -100,6 +102,13 @@ function atender_(datos) {
     case 'entrarAdmin': return entrar_(datos.password, 'ADMIN_PASSWORD', 'admin', 'la administración');
     case 'equipo': return conSesion_(datos, 'admin', function () { return equipo_(datos); });
     case 'salir': cerrarSesion_(datos.token); return { ok: true };
+    // Avisos del Departamento (ver Avisos.gs)
+    case 'aviso': return recibirAviso_(datos);
+    case 'avisosListar': return conSesionAvisos_(datos, function () { return listarAvisos_(datos); });
+    case 'avisosMarcar': return conSesionAvisos_(datos, function (sesion) { return marcarAviso_(datos, sesion); });
+    case 'avisosBorrar': return conSesionAvisos_(datos, function () { return borrarAvisos_(datos); });
+    case 'avisosConfig': return conSesionAvisos_(datos, function () { return guardarConfigAvisos_(datos); });
+    case 'avisosPrueba': return conSesionAvisos_(datos, pruebaAvisos_);
     default: return fallo(400, 'Acción no válida.');
   }
 }
@@ -279,7 +288,7 @@ function permisosCorreo_(correo) {
 
 /** Comprueba con Google el inicio de sesión hecho en el panel y abre una sesión. */
 function entrarGoogle_(datos) {
-  var tipo = datos.tipo === 'admin' ? 'admin' : 'panel';
+  var tipo = datos.tipo === 'admin' ? 'admin' : datos.tipo === 'avisos' ? 'avisos' : 'panel';
   var idToken = String(datos.idToken || '');
   if (!idToken || idToken.length > 5000) return fallo(400, 'Falta el inicio de sesión de Google.');
   var r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FIREBASE_CLAVE_WEB, {
@@ -299,7 +308,8 @@ function entrarGoogle_(datos) {
     return fallo(403, 'Tu cuenta de Google no tiene un correo verificado.');
   }
   var permisos = permisosCorreo_(correo);
-  if (!(tipo === 'admin' ? permisos.admin : permisos.panel)) {
+  var autorizado = tipo === 'avisos' ? permisoAvisos_(correo) : (tipo === 'admin' ? permisos.admin : permisos.panel);
+  if (!autorizado) {
     console.warn('[entrarGoogle] cuenta no autorizada para ' + tipo);
     return fallo(403, 'La cuenta ' + correo + ' no está autorizada. Pide al administrador que la agregue al equipo.');
   }
