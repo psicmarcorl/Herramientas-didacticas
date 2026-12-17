@@ -42,12 +42,14 @@ function usarRedireccion() {
 
 function traducir(e) {
   const codigo = (e && e.code) || '';
-  return new Error(MENSAJES[codigo] || `No se pudo iniciar sesión con Google. Intenta de nuevo.${codigo ? ` (${codigo})` : ''}`);
+  const detalle = codigo || (e && (e.name + ': ' + e.message)) || 'sin detalle';
+  console.error('[google]', e);
+  return new Error(MENSAJES[codigo] || `No se pudo iniciar sesión con Google. Intenta de nuevo. (${String(detalle).slice(0, 160)})`);
 }
 
 /** Abre Google y devuelve el comprobante (idToken) para el servidor. */
 export async function entrarConGoogle() {
-  await preparar();
+  try { await preparar(); } catch (e) { throw traducir(e); }
   const proveedor = new m.GoogleAuthProvider();
   proveedor.setCustomParameters({ prompt: 'select_account' });
   try {
@@ -64,7 +66,7 @@ export async function entrarConGoogle() {
 
 /** Si ya había una sesión de Google abierta (o se vuelve de Google), devuelve su comprobante. */
 export async function comprobanteGuardado() {
-  await preparar();
+  try { await preparar(); } catch (e) { throw traducir(e); }
   try {
     const r = await m.getRedirectResult(auth);
     if (r && r.user) return r.user.getIdToken(true);

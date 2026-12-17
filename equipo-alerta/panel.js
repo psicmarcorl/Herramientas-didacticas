@@ -190,7 +190,7 @@ function pantallaClave() {
     h('p', { style: 'margin:0;color:var(--texto-2);font-size:.9rem' },
       'Entra con la cuenta de Google que el administrador registró para ti. Solo las cuentas del equipo pueden ver las alertas.'),
     error, boton,
-    h('p', { style: 'margin:.9rem 0 0;font-size:.78rem;color:var(--texto-2)' }, 'Si tu cuenta no está autorizada, pídele al administrador del departamento que la agregue.'));
+    h('p', { style: 'margin:.9rem 0 0;font-size:.78rem;color:var(--texto-2)' }, 'Si tu cuenta no está autorizada, pídele al administrador del departamento que la agregue. (versión 3)'));
 
   const cuerpo = conectada() ? caja : avisoSinConectar();
   app.replaceChildren(encabezado(true), h('main', { class: 'angosto' }, cuerpo));
