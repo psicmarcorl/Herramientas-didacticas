@@ -20,14 +20,22 @@
  *    CORREO_ADMIN         correo(s) para el respaldo, separados por comas
  *    PANEL_PASSWORD       contraseña compartida del panel del equipo
  *    ADMIN_PASSWORD       contraseña de la administración del equipo
+ *    ADMIN_CORREOS        correo(s) de Google de quien administra el equipo,
+ *                         separados por comas (entran al panel y a la administración)
  *  Opcionales:
- *    PANEL_URL            dirección del panel (si no la pones, usa la de GitHub Pages)
+ *    PANEL_URL            dirección del panel (si no la pones, usa la de Firebase Hosting)
  *    FIREBASE_PROYECTO    id del proyecto de Firebase (por omisión: herramientas-aula)
+ *    SOLO_GOOGLE          escribe "si" para apagar la entrada con contraseña y dejar
+ *                         solo la entrada con cuenta de Google del equipo
  * ═══════════════════════════════════════════════════════════════════════
  */
 
 var ZONA = 'America/Mexico_City';
-var PANEL_URL_DEFECTO = 'https://psicmarcorl.github.io/Herramientas-didacticas/alerta/panel.html';
+var PANEL_URL_DEFECTO = 'https://herramientas-aula.web.app/';
+// Clave web pública de Firebase (la misma que usan las páginas). Sirve para comprobar
+// con Google quién inició sesión; no da acceso a ningún dato.
+var FIREBASE_CLAVE_WEB = 'AIzaSyCVRD7txu3JaA3wvm1NThHkShfP9SL9QPg';
+var ORIGEN_PANEL = 'https://herramientas-aula.web.app';
 var PROYECTO_DEFECTO = 'herramientas-aula';
 
 var COL_ALERTAS = 'alerta_alertas';
@@ -80,6 +88,7 @@ function atender_(datos) {
     case 'alerta': return crearAlerta_(datos);
     // Panel del equipo
     case 'entrarPanel': return entrar_(datos.password, 'PANEL_PASSWORD', 'panel', 'el panel del equipo');
+    case 'entrarGoogle': return entrarGoogle_(datos);
     case 'listar': return conSesion_(datos, 'panel', function () { return listar_(datos); });
     case 'reporte': return conSesion_(datos, 'panel', reporte_);
     case 'atender': return conSesion_(datos, 'panel', function () { return tomarAlerta_(datos); });
@@ -180,6 +189,9 @@ function registrarRafaga_(ahora) {
 /* ═════════════════════ CONTRASEÑAS Y SESIONES ═════════════════════ */
 
 function entrar_(password, secreto, tipo, servicio) {
+  if (soloGoogle_()) {
+    return fallo(403, 'La entrada con contraseña ya no está disponible. Entra con tu cuenta de Google del equipo en ' + urlPanel_());
+  }
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -213,11 +225,89 @@ function conSesion_(datos, tipo, accion) {
   var token = String(datos.token || '');
   var crudo = token ? CacheService.getScriptCache().get('S_' + token) : null;
   var sesion = crudo ? JSON.parse(crudo) : null;
+  if (sesion && sesion.correo) {
+    // Sesión con cuenta de Google: se vuelve a revisar que el correo siga autorizado.
+    var permisos = permisosCorreo_(sesion.correo);
+    if (sesion.tipo !== tipo || !(tipo === 'admin' ? permisos.admin : permisos.panel)) {
+      return fallo(401, 'Tu sesión terminó o tu cuenta ya no está autorizada. Vuelve a entrar.');
+    }
+    return accion();
+  }
   var secreto = tipo === 'admin' ? 'ADMIN_PASSWORD' : 'PANEL_PASSWORD';
-  if (!sesion || sesion.tipo !== tipo || sesion.h !== huella_(secreto)) {
+  if (soloGoogle_() || !sesion || sesion.tipo !== tipo || sesion.h !== huella_(secreto)) {
     return fallo(401, 'Tu sesión terminó o la contraseña cambió. Vuelve a escribirla.');
   }
   return accion();
+}
+
+/* ═════════════════════ ENTRADA CON CUENTA DE GOOGLE ═════════════════════ */
+
+function soloGoogle_() {
+  return /^s[ií]$/i.test(String(leerSecreto_('SOLO_GOOGLE') || '').trim());
+}
+
+function normalizarCorreo_(c) {
+  return String(c || '').trim().toLowerCase();
+}
+
+function correoValido_(c) {
+  return /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(c);
+}
+
+function correosAdmin_() {
+  return String(leerSecreto_('ADMIN_CORREOS') || '').split(/[,;\s]+/)
+    .map(normalizarCorreo_).filter(correoValido_);
+}
+
+/** Qué puede abrir un correo: el panel (integrante activo o administrador) y la administración. */
+function permisosCorreo_(correo) {
+  correo = normalizarCorreo_(correo);
+  if (!correo) return { panel: false, admin: false, nombre: '' };
+  var admin = correosAdmin_().indexOf(correo) >= 0;
+  var cache = CacheService.getScriptCache();
+  var crudo = cache.get('MIEMBROS_CORREO');
+  var miembros = crudo ? JSON.parse(crudo) : null;
+  if (!miembros) {
+    miembros = fsListar_(COL_MIEMBROS)
+      .filter(function (m) { return m.activo !== false && m.correo; })
+      .map(function (m) { return { correo: normalizarCorreo_(m.correo), nombre: limpiarTexto_(m.nombre, 80) }; });
+    cache.put('MIEMBROS_CORREO', JSON.stringify(miembros), 60);
+  }
+  var miembro = miembros.filter(function (m) { return m.correo === correo; })[0];
+  return { panel: admin || Boolean(miembro), admin: admin, nombre: miembro ? miembro.nombre : '' };
+}
+
+/** Comprueba con Google el inicio de sesión hecho en el panel y abre una sesión. */
+function entrarGoogle_(datos) {
+  var tipo = datos.tipo === 'admin' ? 'admin' : 'panel';
+  var idToken = String(datos.idToken || '');
+  if (!idToken || idToken.length > 5000) return fallo(400, 'Falta el inicio de sesión de Google.');
+  var r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FIREBASE_CLAVE_WEB, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Referer: ORIGEN_PANEL + '/' },
+    payload: JSON.stringify({ idToken: idToken }),
+    muteHttpExceptions: true
+  });
+  if (r.getResponseCode() !== 200) {
+    console.warn('[entrarGoogle] ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
+    return fallo(401, 'Google no confirmó tu inicio de sesión. Sal y vuelve a entrar.');
+  }
+  var usuario = (JSON.parse(r.getContentText()).users || [])[0] || {};
+  var correo = normalizarCorreo_(usuario.email);
+  if (!correo || usuario.emailVerified !== true) {
+    return fallo(403, 'Tu cuenta de Google no tiene un correo verificado.');
+  }
+  var permisos = permisosCorreo_(correo);
+  if (!(tipo === 'admin' ? permisos.admin : permisos.panel)) {
+    console.warn('[entrarGoogle] cuenta no autorizada para ' + tipo);
+    return fallo(403, 'La cuenta ' + correo + ' no está autorizada. Pide al administrador que la agregue al equipo.');
+  }
+  var token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
+  CacheService.getScriptCache().put('S_' + token, JSON.stringify({ tipo: tipo, correo: correo }), SESION_SEG);
+  var respuesta = { ok: true, token: token, correo: correo, nombre: permisos.nombre, admin: permisos.admin };
+  if (tipo === 'admin') respuesta.integrantes = listarIntegrantes_();
+  return respuesta;
 }
 
 function cerrarSesion_(token) {
@@ -412,17 +502,29 @@ function equipo_(datos) {
   if (sub === 'agregar') {
     var nombre = limpiarTexto_(datos.nombre, 60);
     if (nombre.length < 2) return fallo(400, 'Escribe el nombre del integrante.');
+    var correo = normalizarCorreo_(datos.correo);
+    if (correo && !correoValido_(correo)) return fallo(400, 'Revisa el correo de Google del integrante.');
     var existentes = fsListar_(COL_MIEMBROS);
     var repetido = existentes.filter(function (m) {
-      return limpiarTexto_(m.nombre, 60).toLowerCase() === nombre.toLowerCase();
+      return limpiarTexto_(m.nombre, 60).toLowerCase() === nombre.toLowerCase()
+        || (correo && normalizarCorreo_(m.correo) === correo);
     })[0];
+    var cambios = { activo: true, nombre: nombre };
+    if (correo) cambios.correo = correo;
     if (repetido) {
-      fsActualizar_(COL_MIEMBROS, repetido.id, { activo: true, nombre: nombre });
-      aviso = 'Ese nombre ya estaba registrado: se reactivó su acceso.';
+      fsActualizar_(COL_MIEMBROS, repetido.id, cambios);
+      aviso = 'Esa persona ya estaba registrada: se actualizaron sus datos y se reactivó su acceso.';
     } else {
-      fsCrear_(COL_MIEMBROS, nuevoId_(), { nombre: nombre, activo: true });
+      fsCrear_(COL_MIEMBROS, nuevoId_(), cambios);
       aviso = 'Integrante agregado.';
     }
+  } else if (sub === 'correo') {
+    var idCorreo = limpiarId_(datos.id);
+    var nuevoCorreo = normalizarCorreo_(datos.correo);
+    if (!idCorreo) return fallo(400, 'Falta el integrante.');
+    if (nuevoCorreo && !correoValido_(nuevoCorreo)) return fallo(400, 'Revisa el correo de Google del integrante.');
+    fsActualizar_(COL_MIEMBROS, idCorreo, { correo: nuevoCorreo });
+    aviso = nuevoCorreo ? 'Correo guardado.' : 'Correo quitado: esa persona ya no puede entrar al panel.';
   } else if (sub === 'activar' || sub === 'desactivar') {
     var id = limpiarId_(datos.id);
     if (!id) return fallo(400, 'Falta el integrante.');
@@ -436,13 +538,16 @@ function equipo_(datos) {
   } else if (sub !== 'listar') {
     return fallo(400, 'Acción no válida.');
   }
-  if (sub !== 'listar') cambiarVersion_();
+  if (sub !== 'listar') {
+    cambiarVersion_();
+    CacheService.getScriptCache().remove('MIEMBROS_CORREO');
+  }
   return { ok: true, aviso: aviso, integrantes: listarIntegrantes_() };
 }
 
 function listarIntegrantes_() {
   return fsListar_(COL_MIEMBROS)
-    .map(function (m) { return { id: m.id, nombre: limpiarTexto_(m.nombre, 60), activo: m.activo !== false }; })
+    .map(function (m) { return { id: m.id, nombre: limpiarTexto_(m.nombre, 60), correo: normalizarCorreo_(m.correo), activo: m.activo !== false }; })
     .filter(function (m) { return m.nombre; })
     .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
 }
