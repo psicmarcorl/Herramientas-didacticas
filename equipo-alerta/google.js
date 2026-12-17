@@ -31,22 +31,46 @@ const MENSAJES = {
   'auth/operation-not-allowed': 'El inicio de sesión con Google no está activado en Firebase.',
 };
 
-/** Abre la ventana de Google y devuelve el comprobante (idToken) para el servidor. */
+// En iPhone/iPad (y en la app instalada en la pantalla de inicio) las ventanas emergentes fallan:
+// ahí se usa redirección, que lleva a Google en la misma pestaña y regresa al panel.
+function usarRedireccion() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const instalada = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+  return ios || instalada || /Android/i.test(ua);
+}
+
+function traducir(e) {
+  const codigo = (e && e.code) || '';
+  return new Error(MENSAJES[codigo] || `No se pudo iniciar sesión con Google. Intenta de nuevo.${codigo ? ` (${codigo})` : ''}`);
+}
+
+/** Abre Google y devuelve el comprobante (idToken) para el servidor. */
 export async function entrarConGoogle() {
   await preparar();
   const proveedor = new m.GoogleAuthProvider();
   proveedor.setCustomParameters({ prompt: 'select_account' });
   try {
+    if (usarRedireccion()) {
+      await m.signInWithRedirect(auth, proveedor);
+      return new Promise(() => {}); // la página se va a Google; al volver, comprobanteGuardado() termina la entrada
+    }
     const r = await m.signInWithPopup(auth, proveedor);
     return await r.user.getIdToken(true);
   } catch (e) {
-    throw new Error(MENSAJES[e && e.code] || 'No se pudo iniciar sesión con Google. Intenta de nuevo.');
+    throw traducir(e);
   }
 }
 
-/** Si ya había una sesión de Google abierta en este navegador, devuelve su comprobante. */
+/** Si ya había una sesión de Google abierta (o se vuelve de Google), devuelve su comprobante. */
 export async function comprobanteGuardado() {
   await preparar();
+  try {
+    const r = await m.getRedirectResult(auth);
+    if (r && r.user) return r.user.getIdToken(true);
+  } catch (e) {
+    throw traducir(e);
+  }
   await auth.authStateReady();
   return auth.currentUser ? auth.currentUser.getIdToken(true) : '';
 }
