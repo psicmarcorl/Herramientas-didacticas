@@ -64,6 +64,16 @@ export const APPS = [
     icono: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#23407D"/><rect x="13" y="12" width="36" height="40" rx="5" fill="#fff"/><rect x="17" y="20" width="8" height="3" rx="1.5" fill="#23407D"/><circle cx="32" cy="21.5" r="1.8" fill="#DCE4F5"/><circle cx="37" cy="21.5" r="1.8" fill="#DCE4F5"/><circle cx="42" cy="21.5" r="1.8" fill="#23407D"/><rect x="17" y="30" width="8" height="3" rx="1.5" fill="#23407D"/><circle cx="32" cy="31.5" r="1.8" fill="#DCE4F5"/><circle cx="37" cy="31.5" r="1.8" fill="#23407D"/><circle cx="42" cy="31.5" r="1.8" fill="#DCE4F5"/><rect x="17" y="40" width="8" height="3" rx="1.5" fill="#23407D"/><circle cx="32" cy="41.5" r="1.8" fill="#23407D"/><circle cx="37" cy="41.5" r="1.8" fill="#DCE4F5"/><circle cx="42" cy="41.5" r="1.8" fill="#DCE4F5"/><path d="M50 4c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="#FFC20E"/></svg>'
   },
   {
+    id: 'cazafrases',
+    nombre: 'Cazafrases',
+    descripcion: 'Juego para descolonizar el lenguaje: tus alumnos atrapan las frases con pensamiento colonizador que caen en pantalla, reescriben las que se les escapan y la IA (Gemini) califica su reescritura. Podio en vivo e insignias.',
+    etiquetas: ['Juego', 'Podio', 'IA', 'Comunicación, cultura y educación'],
+    panel: 'cazafrases/#/docente',
+    alumnos: 'cazafrases/',
+    color: '#1F3864',
+    icono: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F3864"/><rect x="10" y="14" width="30" height="11" rx="3" fill="#FFF7E6"/><rect x="24" y="31" width="30" height="11" rx="3" fill="#FFF7E6"/><circle cx="21" cy="47" r="9" fill="none" stroke="#F5B82E" stroke-width="4"/><path d="M27.5 53.5l6 6" stroke="#F5B82E" stroke-width="4.5" stroke-linecap="round"/></svg>'
+  },
+  {
     id: 'alerta',
     nombre: 'Alerta Psicopedagógico',
     descripcion: 'Botón de ayuda del Departamento Psicopedagógico: el alumno pide apoyo desde su celular, sin cuenta, y el equipo recibe el aviso por Telegram y correo para atenderlo.',

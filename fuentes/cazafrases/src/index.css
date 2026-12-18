@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 33% 96%;
+    --foreground: 217 44% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 217 44% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 217 44% 13%;
+    --primary: 218 53% 26%;
+    --primary-foreground: 40 33% 96%;
+    --secondary: 219 56% 16%;
+    --secondary-foreground: 40 33% 96%;
+    --muted: 218 20% 92%;
+    --muted-foreground: 218 15% 40%;
+    --accent: 42 100% 47%;
+    --accent-foreground: 219 56% 16%;
+    --destructive: 11 73% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 218 25% 82%;
+    --input: 218 25% 82%;
+    --ring: 218 53% 26%;
+    --radius: 0.75rem;
+    --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --navy: 218 53% 26%;
+    --navy-dark: 219 56% 16%;
+    --amber: 42 100% 47%;
+    --coral: 11 73% 55%;
+    --mint: 156 58% 43%;
+    --cream: 40 33% 96%;
+    --surface: 0 0% 100%;
+    --ink: 217 44% 13%;
+  }
+
+  .dark {
+    --background: 219 56% 10%;
+    --foreground: 40 33% 96%;
+    --card: 219 56% 13%;
+    --card-foreground: 40 33% 96%;
+    --popover: 219 56% 13%;
+    --popover-foreground: 40 33% 96%;
+    --primary: 42 100% 47%;
+    --primary-foreground: 219 56% 16%;
+    --secondary: 218 40% 22%;
+    --secondary-foreground: 40 33% 96%;
+    --muted: 218 30% 20%;
+    --muted-foreground: 218 15% 70%;
+    --accent: 42 100% 47%;
+    --accent-foreground: 219 56% 16%;
+    --destructive: 11 73% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 218 25% 28%;
+    --input: 218 25% 28%;
+    --ring: 42 100% 47%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .dotted-bg {
+    background-color: hsl(var(--cream));
+    background-image: radial-gradient(hsl(var(--navy) / 0.08) 1.5px, transparent 1.5px);
+    background-size: 18px 18px;
+  }
+  .dotted-bg-dark {
+    background-color: hsl(var(--navy-dark));
+    background-image: radial-gradient(hsl(var(--amber) / 0.10) 1.5px, transparent 1.5px);
+    background-size: 18px 18px;
+  }
+  .card-navy {
+    border: 2px solid hsl(var(--navy));
+    border-radius: 12px;
+    background: hsl(var(--surface));
+  }
+  .pulse-catch {
+    animation: pulse-catch 0.35s ease-out;
+  }
+  .pulse-miss {
+    animation: pulse-miss 0.35s ease-out;
+  }
+  @keyframes pulse-catch {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 hsl(var(--mint) / 0.7); }
+    60% { transform: scale(1.08); box-shadow: 0 0 0 14px hsl(var(--mint) / 0); }
+    100% { transform: scale(1); }
+  }
+  @keyframes pulse-miss {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 hsl(var(--coral) / 0.7); }
+    60% { transform: scale(1.06); box-shadow: 0 0 0 14px hsl(var(--coral) / 0); }
+    100% { transform: scale(1); }
+  }
+  .falling {
+    will-change: transform;
+  }
+}
