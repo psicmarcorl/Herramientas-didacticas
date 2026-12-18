@@ -139,6 +139,105 @@ service cloud.firestore {
       allow read, write: if esDocente() && request.auth.uid == uid;
     }
 
+    // ═════════ CAZAFRASES ═════════
+    // Juego sin cuentas para alumnos: entran con su nombre y el código del grupo.
+    // Solo la persona docente administra grupos y frases y lee reescrituras y reflexiones.
+    function cfGrupoExiste(codigo) {
+      return codigo is string && codigo.size() > 0 && codigo.size() <= 30
+        && exists(/databases/$(database)/documents/cf_grupos/$(codigo));
+    }
+    function cfTexto(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function cfFrasesValidas(l) {
+      return l is list && l.size() <= 60;
+    }
+
+    // Grupos: el id es el código. Los alumnos abren uno con su código, pero no los listan.
+    match /cf_grupos/{codigo} {
+      allow get: if true;
+      allow list, create, update, delete: if esDocente();
+    }
+
+    // Banco de frases: los alumnos leen solo las activas y aprobadas, y pueden proponer
+    // frases nuevas (quedan inactivas y sin aprobar hasta que la persona docente las revise).
+    match /cf_frases/{id} {
+      allow read: if esDocente()
+        || (resource.data.activa == true && resource.data.aprobada == true);
+      allow update, delete: if esDocente();
+      allow create: if esDocente()
+        || (request.resource.data.keys().hasOnly(['texto', 'nivel', 'es_colonial', 'categoria', 'por_que',
+              'alternativa', 'activa', 'propuesta_por', 'aprobada', 'codigo', 'created_date'])
+            && cfGrupoExiste(request.resource.data.codigo)
+            && request.resource.data.texto is string && request.resource.data.texto.size() > 0
+            && request.resource.data.texto.size() <= 200
+            && request.resource.data.nivel in [1, 2, 3]
+            && request.resource.data.es_colonial == true
+            && request.resource.data.activa == false
+            && request.resource.data.aprobada == false
+            && cfTexto(request.resource.data.categoria, 60)
+            && cfTexto(request.resource.data.por_que, 300)
+            && cfTexto(request.resource.data.alternativa, 300)
+            && cfTexto(request.resource.data.propuesta_por, 60)
+            && request.resource.data.created_date == request.time);
+    }
+
+    // Partidas: públicas para el podio (nombre y puntaje), como en la versión anterior.
+    match /cf_partidas/{id} {
+      allow read: if true;
+      allow update, delete: if esDocente();
+      allow create: if request.resource.data.keys().hasOnly(['alumno', 'grupo', 'codigo', 'fecha',
+            'nivel_alcanzado', 'puntaje', 'atrapadas', 'escapadas', 'errores', 'insignias', 'created_date'])
+        && cfGrupoExiste(request.resource.data.codigo)
+        && request.resource.data.alumno is string && request.resource.data.alumno.size() > 0
+        && request.resource.data.alumno.size() <= 60
+        && cfTexto(request.resource.data.grupo, 60)
+        && cfTexto(request.resource.data.fecha, 40)
+        && request.resource.data.nivel_alcanzado in [1, 2, 3]
+        && request.resource.data.puntaje is int
+        && request.resource.data.puntaje >= -300 && request.resource.data.puntaje <= 1000
+        && cfFrasesValidas(request.resource.data.atrapadas)
+        && cfFrasesValidas(request.resource.data.escapadas)
+        && cfFrasesValidas(request.resource.data.errores)
+        && request.resource.data.insignias is list && request.resource.data.insignias.size() <= 4
+        && request.resource.data.created_date == request.time;
+    }
+
+    // Reescrituras y reflexiones: los alumnos solo agregan; solo la persona docente las lee.
+    match /cf_reescrituras/{id} {
+      allow read, update, delete: if esDocente();
+      allow create: if request.resource.data.keys().hasOnly(['alumno', 'grupo', 'codigo', 'frase_original',
+            'texto_reescrito', 'resultado_ia', 'retroalimentacion', 'intento', 'modo', 'created_date'])
+        && cfGrupoExiste(request.resource.data.codigo)
+        && request.resource.data.alumno is string && request.resource.data.alumno.size() > 0
+        && request.resource.data.alumno.size() <= 60
+        && cfTexto(request.resource.data.grupo, 60)
+        && cfTexto(request.resource.data.frase_original, 200)
+        && request.resource.data.texto_reescrito is string && request.resource.data.texto_reescrito.size() > 0
+        && request.resource.data.texto_reescrito.size() <= 600
+        && request.resource.data.resultado_ia in ['Descolonizada', 'Maquillada', 'Reproduce la colonialidad']
+        && cfTexto(request.resource.data.retroalimentacion, 800)
+        && request.resource.data.intento is int
+        && request.resource.data.modo in ['ia', 'autoevaluacion']
+        && request.resource.data.created_date == request.time;
+    }
+
+    match /cf_reflexiones/{id} {
+      allow read, update, delete: if esDocente();
+      allow create: if request.resource.data.keys().hasOnly(['alumno', 'grupo', 'codigo', 'respuesta_1',
+            'respuesta_2', 'fecha', 'created_date'])
+        && cfGrupoExiste(request.resource.data.codigo)
+        && request.resource.data.alumno is string && request.resource.data.alumno.size() > 0
+        && request.resource.data.alumno.size() <= 60
+        && cfTexto(request.resource.data.grupo, 60)
+        && request.resource.data.respuesta_1 is string && request.resource.data.respuesta_1.size() > 0
+        && request.resource.data.respuesta_1.size() <= 1500
+        && request.resource.data.respuesta_2 is string && request.resource.data.respuesta_2.size() > 0
+        && request.resource.data.respuesta_2.size() <= 1500
+        && cfTexto(request.resource.data.fecha, 40)
+        && request.resource.data.created_date == request.time;
+    }
+
     // ═════════ ALERTA PSICOPEDAGÓGICO ═════════
     // Alertas de alumnos, nombres del equipo y configuración. Ningún navegador las lee
     // ni las escribe directamente: todo pasa por el servicio de Google Apps Script
