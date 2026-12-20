@@ -74,6 +74,16 @@ export const APPS = [
     icono: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F3864"/><rect x="10" y="14" width="30" height="11" rx="3" fill="#FFF7E6"/><rect x="24" y="31" width="30" height="11" rx="3" fill="#FFF7E6"/><circle cx="21" cy="47" r="9" fill="none" stroke="#F5B82E" stroke-width="4"/><path d="M27.5 53.5l6 6" stroke="#F5B82E" stroke-width="4.5" stroke-linecap="round"/></svg>'
   },
   {
+    id: 'mazmorra',
+    nombre: 'Mazmorra de la Igualdad',
+    descripcion: 'Juego de rol por turnos: tus alumnos reparten atributos y derrotan a siete monstruos de la discriminación (racismo, sexismo, edadismo y más) respondiendo preguntas. Sin cuentas ni datos: todo corre en el celular.',
+    etiquetas: ['Juego', 'Sin cuenta', 'No discriminación'],
+    panel: 'mazmorra/',
+    boton: 'Abrir juego',
+    color: '#3b2368',
+    icono: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0a1c"/><path d="M12 54V30a20 20 0 0 1 40 0v24z" fill="#1a102f" stroke="#3b2368" stroke-width="3"/><path d="M22 54V36a10 10 0 0 1 20 0v18z" fill="#07040f"/><g fill="#ff2a6d"><rect x="27" y="38" width="4" height="4"/><rect x="33" y="38" width="4" height="4"/></g><rect x="15" y="22" width="3" height="7" fill="#5c3a1a"/><rect x="14" y="17" width="5" height="5" fill="#ffb800"/><rect x="46" y="22" width="3" height="7" fill="#5c3a1a"/><rect x="45" y="17" width="5" height="5" fill="#ffb800"/></svg>'
+  },
+  {
     id: 'alerta',
     nombre: 'Alerta Psicopedagógico',
     descripcion: 'Botón de ayuda del Departamento Psicopedagógico: el alumno pide apoyo desde su celular, sin cuenta, y el equipo recibe el aviso por Telegram y correo para atenderlo.',
