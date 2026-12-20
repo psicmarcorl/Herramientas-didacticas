@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .pixel-frame {
+    background: #1a102f;
+    border: 4px double #3b2368;
+    box-shadow: 0 0 0 2px #0f0a1c, 4px 4px 0 0 #000;
+  }
+  .scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,0.16) 3px, rgba(0,0,0,0) 4px);
+  }
+  .dungeon-bg {
+    background-color: #1a102f;
+    background-image: linear-gradient(#0f0a1c 2px, transparent 2px), linear-gradient(90deg, #0f0a1c 2px, transparent 2px);
+    background-size: 32px 16px;
+  }
+}
+
+@layer base {
+  :root {
+    --font-body: 'VT323', monospace;
+    --font-display: 'Press Start 2P', monospace;
+  }
+  body {
+    margin: 0;
+    background: #07040f;
+    color: #f6f6f6;
+    font-family: var(--font-body);
+  }
+}
