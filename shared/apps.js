@@ -66,8 +66,8 @@ export const APPS = [
   {
     id: 'cazafrases',
     nombre: 'Cazafrases',
-    descripcion: 'Juego para descolonizar el lenguaje: tus alumnos atrapan las frases con pensamiento colonizador que caen en pantalla, reescriben las que se les escapan y la IA (Gemini) califica su reescritura. Podio en vivo e insignias.',
-    etiquetas: ['Juego', 'Podio', 'IA', 'Comunicación, cultura y educación'],
+    descripcion: 'Juego para descolonizar el lenguaje: tus alumnos atrapan las frases con pensamiento colonizador que caen en pantalla, reescriben las que se les escapan y comparan su reescritura con una alternativa sugerida. Podio en vivo e insignias.',
+    etiquetas: ['Juego', 'Podio', 'Comunicación, cultura y educación'],
     panel: 'cazafrases/#/docente',
     alumnos: 'cazafrases/',
     color: '#1F3864',
