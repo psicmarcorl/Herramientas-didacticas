@@ -253,5 +253,15 @@ service cloud.firestore {
     match /alerta_config/{id} {
       allow read, write: if false;
     }
+
+    // ═════════ AVISOS DEL DEPARTAMENTO ═════════
+    // Solicitudes de talleres y de atención que llegan de las 3 hojas, y la configuración
+    // de Telegram. Igual que la alerta: solo el servicio de Apps Script las usa.
+    match /avisos_notificaciones/{id} {
+      allow read, write: if false;
+    }
+    match /avisos_config/{id} {
+      allow read, write: if false;
+    }
   }
 }
