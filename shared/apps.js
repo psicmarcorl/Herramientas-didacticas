@@ -88,9 +88,8 @@ export const APPS = [
     nombre: 'Alerta Psicopedagógico',
     descripcion: 'Botón de ayuda del Departamento Psicopedagógico: el alumno pide apoyo desde su celular, sin cuenta, y el equipo recibe el aviso por Telegram y correo para atenderlo.',
     etiquetas: ['Departamento Psicopedagógico', 'Telegram', 'Sin cuenta', 'QR'],
-    panel: 'alerta/panel.html',
+    // El panel del equipo vive aparte, en Firebase Hosting y con cuenta de Google (equipo-alerta/).
     alumnos: 'alerta/',
-    boton: 'Abrir panel del equipo',
     color: '#1F3864',
     icono: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F3864"/><path d="M48 35c0 10-7 15-15.3 17.9a2 2 0 0 1-1.4 0C23 50 16 45 16 35V21a2 2 0 0 1 2-2c4 0 9-2.4 12.5-5.4a2.3 2.3 0 0 1 3 0C37 16.6 42 19 46 19a2 2 0 0 1 2 2z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><path d="M32 25v9" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="32" cy="41" r="2.2" fill="#fff"/></svg>'
   }

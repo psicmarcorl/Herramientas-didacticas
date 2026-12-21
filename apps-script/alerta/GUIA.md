@@ -164,3 +164,18 @@ Las alertas de prueba aparecen marcadas como **Prueba** y no cuentan en el repor
 
 - **Token:** en Telegram abre **@BotFather**, escribe `/mybots`, elige tu bot → **API Token**.
 - **Id del grupo:** agrega el bot al grupo del equipo y escribe un mensaje en el grupo. Luego abre en el navegador `https://api.telegram.org/bot<TOKEN>/getUpdates` (cambia `<TOKEN>` por el tuyo) y busca `"chat":{"id":-100…`. Ese número, con el signo menos, es el id.
+
+
+## Panel privado con cuenta de Google (Firebase Hosting)
+
+Desde diciembre de 2026 el panel del equipo y la administración ya no están en GitHub Pages.
+Viven en la carpeta `equipo-alerta/` y se publican en Firebase Hosting (proyecto herramientas-aula, plan gratuito):
+
+- Panel: <https://herramientas-aula.web.app/>
+- Administración: <https://herramientas-aula.web.app/admin.html>
+
+Cada integrante entra con su cuenta de Google. Google solo confirma quién es; Apps Script revisa que el correo
+esté registrado y activo en la administración (o en la propiedad `ADMIN_CORREOS`) antes de mostrar alertas.
+Las alertas siguen guardadas solo del lado del servidor: el navegador nunca las lee directo de Firestore.
+
+Para publicar cambios del panel: `firebase deploy --only hosting` desde la raíz del repositorio.
