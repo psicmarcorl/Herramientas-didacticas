@@ -2,7 +2,7 @@
 import { db } from '../shared/db.js';
 import { iniciarDocente } from '../shared/shell.js';
 import {
-  h, vaciar, avisar, confirmar, copiar, descargar, enlace, nombreArchivo, qrNodo, qrPng, mostrarQrGrande, fechaHora
+  h, vaciar, avisar, confirmar, copiar, descargar, enlace, nombreArchivo, qrNodo, qrPng, copiarQr, mostrarQrGrande, fechaHora
 } from '../shared/ui.js';
 import {
   TIPOS, ORDEN_TIPOS, IDEAS_RAPIDAS, PREGUNTA_INICIAL, LIMITE_MIN, LIMITE_MAX, LIMITE_PASO,
@@ -231,6 +231,7 @@ function panel(cuerpo) {
       h('input', { type: 'text', id: 'enlace', readonly: true, value: url, onfocus: (e) => e.target.select() }),
       h('div', { class: 'acciones', style: { display: 'flex', flexWrap: 'wrap', gap: '.4em', marginTop: '.7em' } },
         h('button', { class: 'btn btn-suave btn-chico', type: 'button', onclick: () => copiar(url) }, 'Copiar enlace'),
+        h('button', { class: 'btn btn-suave btn-chico', type: 'button', onclick: () => copiarQr(url) }, 'Copiar QR'),
         h('button', { class: 'btn btn-suave btn-chico', type: 'button', onclick: async () => descargar(await qrPng(url), nombreArchivo(`qr boleto ${s.id}`, 'png')) }, 'Descargar QR'),
         h('button', { class: 'btn btn-suave btn-chico', type: 'button', onclick: () => mostrarQrGrande(url, `Código ${s.id}`) }, 'Proyectar QR')));
   }

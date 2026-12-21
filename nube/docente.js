@@ -2,7 +2,7 @@
 import { db } from '../shared/db.js';
 import { iniciarDocente } from '../shared/shell.js';
 import {
-  h, vaciar, avisar, confirmar, dialogo, copiar, descargar, csv, enlace, nombreArchivo, qrNodo, qrPng,
+  h, vaciar, avisar, confirmar, dialogo, copiar, descargar, csv, enlace, nombreArchivo, qrNodo, qrPng, copiarQr,
   mostrarQrGrande, codigoAleatorio, fechaHora, soloFecha, aInputLocal, deInputLocal
 } from '../shared/ui.js';
 import {
@@ -142,6 +142,7 @@ function panel(cuerpo) {
             h('div', { style: { display: 'grid', placeItems: 'center', margin: '.8rem 0' } }, qrNodo(url, 180)),
             h('div', { class: 'acciones' },
               h('button', { class: 'btn btn-suave btn-chico', type: 'button', onclick: () => mostrarQrGrande(url, 'Escanea para participar') }, 'Proyectar QR'),
+              h('button', { class: 'btn btn-suave btn-chico', type: 'button', onclick: () => copiarQr(url) }, 'Copiar QR'),
               h('button', { class: 'btn btn-suave btn-chico', type: 'button', onclick: async () => descargar(await qrPng(url), nombreArchivo(`qr ${n.pregunta}`, 'png')) }, 'Descargar QR'))),
           h('div', { class: 'tarjeta' },
             h('h3', {}, 'Acciones'),
