@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
+import { IA_ACTIVA } from '@/lib/ia';
 import { api } from '@/api/client';
 import AppShell from '@/components/AppShell';
 import BottomBar from '@/components/BottomBar';
@@ -76,6 +77,21 @@ export default function RubricaIA() {
         await crear((base.criterios || []).map((c, i) => ({ ...c, id: `b${Date.now().toString(36)}${i}` })));
         return;
       }
+      if (!IA_ACTIVA) {
+        // Sin IA: criterios en blanco con pesos iguales para llenarlos a mano.
+        const n = Math.max(1, numCriterios);
+        const pesos = Array.from({ length: n }, (_, i) => Math.floor(100 / n) + (i < 100 % n ? 1 : 0));
+        await crear(
+          pesos.map((peso, i) => ({
+            id: `m${Date.now().toString(36)}${i}`,
+            nombre: `Criterio ${i + 1}`,
+            descripcion: '',
+            peso,
+            niveles: {},
+          })),
+        );
+        return;
+      }
       const respuesta = await api.functions.invoke('asistenteRubrica', {
         mode: 'criterios',
         actividad: descripcion.trim(),
@@ -108,8 +124,14 @@ export default function RubricaIA() {
     <AppShell
       bottomBar={
         <BottomBar>
-          <GoldButton onClick={generar} disabled={generando} icon={base ? undefined : Sparkles}>
-            {generando ? 'Generando criterios…' : base ? 'Usar esos criterios' : 'Generar criterios con IA'}
+          <GoldButton onClick={generar} disabled={generando} icon={base || !IA_ACTIVA ? undefined : Sparkles}>
+            {generando
+              ? 'Creando…'
+              : base
+                ? 'Usar esos criterios'
+                : IA_ACTIVA
+                  ? 'Generar criterios con IA'
+                  : 'Crear rúbrica y escribir criterios'}
           </GoldButton>
         </BottomBar>
       }
@@ -215,6 +237,7 @@ export default function RubricaIA() {
           <NumeroManual value={escala} onChange={setEscala} min={1} max={1000} sufijo="puntos" />
         </Field>
 
+        {IA_ACTIVA && (
         <Field label="Indicaciones extra (opcional)">
           <textarea
             value={indicaciones}
@@ -224,6 +247,7 @@ export default function RubricaIA() {
             className="w-full resize-none rounded-xl border border-line bg-white p-3.5 text-[14px] leading-relaxed outline-none placeholder:text-ink/30 focus:border-navy"
           />
         </Field>
+        )}
 
         {base && (
           <p className="rounded-xl bg-navy-soft/70 px-3.5 py-3 text-[12px] leading-relaxed text-navy">

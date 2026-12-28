@@ -91,7 +91,7 @@ export default function CriterioEditor({
           className="h-10 w-20 rounded-lg border border-line bg-canvas px-2.5 text-center text-[14px] font-semibold text-ink outline-none focus:border-navy focus:bg-white disabled:bg-canvas/60"
         />
         <span className="text-[12px] text-ink/45">%</span>
-        {!bloqueado && (
+        {!bloqueado && onReescribir && (
           <button
             type="button"
             onClick={onReescribir}

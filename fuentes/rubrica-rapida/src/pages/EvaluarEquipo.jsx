@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Check, Minus, Plus, Sparkles } from 'lucide-react';
+import { IA_ACTIVA } from '@/lib/ia';
 import { api } from '@/api/client';
 import AppShell from '@/components/AppShell';
 import BottomBar from '@/components/BottomBar';
@@ -347,6 +348,7 @@ export default function EvaluarEquipo() {
         <div className="rounded-2xl border border-line bg-white p-4">
           <div className="flex items-center justify-between">
             <p className="text-[12.5px] font-semibold text-ink/60">Observación del equipo</p>
+            {IA_ACTIVA && (
             <button
               type="button"
               onClick={sugerir}
@@ -356,6 +358,7 @@ export default function EvaluarEquipo() {
               <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
               {sugiriendo ? 'Redactando…' : 'Sugerir con IA'}
             </button>
+            )}
           </div>
           <textarea
             value={observacion}

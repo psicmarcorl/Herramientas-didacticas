@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { IA_ACTIVA } from '@/lib/ia';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, GraduationCap, LogOut, Settings } from 'lucide-react';
 import { api } from '@/api/client';
@@ -176,6 +177,7 @@ export default function Panel() {
             </h1>
           </div>
           <div className="mt-1 flex">
+          {IA_ACTIVA && (
           <button
             type="button"
             aria-label="Ajustes"
@@ -184,6 +186,7 @@ export default function Panel() {
           >
             <Settings className="h-5 w-5" strokeWidth={1.6} />
           </button>
+          )}
           <button
             type="button"
             aria-label="Cerrar sesión"

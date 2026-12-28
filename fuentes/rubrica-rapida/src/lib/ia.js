@@ -12,6 +12,12 @@ import { db, uidActual } from '@/api/client';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 
+/**
+ * Interruptor de la IA. En false la app funciona sin IA: las rúbricas se escriben a mano
+ * y se ocultan los botones de IA y Ajustes. Para volver a usar Gemini, cámbialo a true.
+ */
+export const IA_ACTIVA = false;
+
 /** Modelos con plan gratuito, en orden de preferencia (se prueba el siguiente si uno falla). */
 export const MODELOS_PREFERIDOS = [
   'gemini-3.5-flash',

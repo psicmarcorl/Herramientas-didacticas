@@ -9,6 +9,7 @@ import ScreenHeader from '@/components/ScreenHeader';
 import Segmented from '@/components/forms/Segmented';
 import CriterioEditor from '@/components/criterios/CriterioEditor';
 import { pesoTotal } from '@/lib/calificacion';
+import { IA_ACTIVA } from '@/lib/ia';
 
 const nuevoCriterio = (numNiveles) => ({
   id: `c${Date.now().toString(36)}${Math.floor(Math.random() * 999)}`,
@@ -186,8 +187,8 @@ export default function Criterios() {
         ) : (
           <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-white px-3.5 py-3">
             <p className="flex items-center gap-1.5 text-[12px] font-medium text-ink/60">
-              <Sparkles className="h-3.5 w-3.5 text-gold-deep" strokeWidth={2} />
-              Propuesta de la IA
+              {IA_ACTIVA && <Sparkles className="h-3.5 w-3.5 text-gold-deep" strokeWidth={2} />}
+              {IA_ACTIVA ? 'Propuesta de la IA' : 'Escribe tus criterios y sus niveles'}
             </p>
             <span
               className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${
@@ -212,7 +213,7 @@ export default function Criterios() {
               onEliminar={() => eliminar(i)}
               onSubir={() => mover(i, -1)}
               onBajar={() => mover(i, 1)}
-              onReescribir={() => reescribir(i)}
+              onReescribir={IA_ACTIVA ? () => reescribir(i) : undefined}
             />
           ))}
         </div>
@@ -227,6 +228,7 @@ export default function Criterios() {
               <Plus className="h-4 w-4" strokeWidth={2.25} />
               Agregar criterio
             </button>
+            {IA_ACTIVA && (
             <button
               type="button"
               onClick={regenerar}
@@ -236,6 +238,7 @@ export default function Criterios() {
               <RefreshCw className={`h-4 w-4 ${regenerando ? 'animate-spin' : ''}`} strokeWidth={2} />
               {regenerando ? 'Regenerando…' : 'Regenerar todo'}
             </button>
+            )}
           </div>
         )}
 
